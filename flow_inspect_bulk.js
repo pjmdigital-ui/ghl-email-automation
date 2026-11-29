@@ -1,0 +1,20 @@
+const { chromium } = require('playwright');
+const os=require('os'),path=require('path');
+const PROFILE=path.join(os.homedir(),'.ghl-profile','chromium');const SHOTS='/home/user/ghl/shots';
+const ARGS=['--no-sandbox','--disable-dev-shm-usage','--ignore-certificate-errors','--disable-quic','--ssl-version-max=tls1.2','--disable-features=EncryptedClientHello','--no-first-run'];
+const LOC='CyKZoa8GEIYfIBRhbf2S';
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+(async()=>{
+  const ctx=await chromium.launchPersistentContext(PROFILE,{headless:true,args:ARGS,proxy:{server:process.env.HTTPS_PROXY},ignoreHTTPSErrors:true,viewport:{width:1600,height:1000}});
+  const page=ctx.pages()[0]||await ctx.newPage();
+  await page.goto(`https://app.marketingos.app/v2/location/${LOC}/contacts/smart_list/All`,{waitUntil:'domcontentloaded',timeout:60000}).catch(()=>{});
+  await sleep(9000);
+  await page.getByText('Bulk Actions',{exact:true}).first().click().catch(e=>console.log('bulk tab:',e.message));
+  await sleep(5000);
+  await page.screenshot({path:path.join(SHOTS,'150-bulk.png'),fullPage:true});
+  const btns=await page.getByRole('button').allInnerTexts().catch(()=>[]);
+  console.log('BULK BUTTONS:', JSON.stringify([...new Set(btns.filter(Boolean))].slice(0,30)));
+  const txt=await page.locator('main, [class*="content"]').first().innerText().catch(()=>'');
+  console.log('BULK TEXT:', txt.replace(/\s+/g,' ').slice(0,400));
+  await ctx.close();
+})().catch(e=>console.log('FATAL:',e.message));
