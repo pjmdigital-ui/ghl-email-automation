@@ -31,33 +31,35 @@ const shot=async(p,n)=>{try{await p.screenshot({path:path.join(SHOTS,n+'.png'),f
     const all=[]; const nn=await page.locator('input').count(); for(let i=0;i<nn;i++){const v=await page.locator('input').nth(i).inputValue().catch(()=>''); if(v) all.push(v);} 
     if(all.includes(SENDER)&&all.includes(FROM)&&sj===SUBJECT&&pv===PREVIEW){ fok=true; break; } await sleep(700); }
   console.log('FIELDS_OK=',fok); if(!fok){ await shot(page,'270-fieldfail'); await ctx.close(); process.exit(7); }
-  // --- Build segments: row1 SmartList=All Openers, row2 (AND) SmartList=3 - Cold ---
+  // --- Build segments: row1 SmartList Is "All Openers"  AND  row2 Tag Is-not "warm-list" ---
   await page.getByText('Build segments',{exact:true}).first().click().catch(()=>{}); await sleep(2500);
   await shot(page,'271-bs');
-  async function setRow(rowIdx, fieldType, valueSearch, valuePick){
-    // the field combos are the left dropdowns of each builder row
-    const fieldCombos = page.locator('[class*="selection"]').filter({hasText:/^(Tag|Smart List|Contact|Pre-built Segment)$/});
-    const fc = fieldCombos.nth(rowIdx);
-    const b=await fc.boundingBox().catch(()=>null); if(b){ await page.mouse.click(b.x+b.width/2,b.y+b.height/2); await sleep(1000); }
-    await page.getByText(fieldType,{exact:true}).last().click({timeout:7000}).catch(e=>console.log('field'+rowIdx+':',e.message));
-    await sleep(900);
-    await page.keyboard.press('Escape'); await sleep(900); // close the field dropdown so the value picker is reachable
-    // value selector: the "Select or Search ..." on this row
-    const valSel = page.getByText(/Select or Search|Please select|Select a/i).nth(rowIdx);
-    const vb=await valSel.boundingBox().catch(()=>null);
-    if(vb){ await page.mouse.click(vb.x+vb.width/2, vb.y+vb.height/2); } else { await valSel.click({timeout:7000}).catch(()=>{}); }
-    await sleep(1200);
-    await page.keyboard.type(valueSearch,{delay:45}); await sleep(1800);
-    await page.getByText(valuePick,{exact:false}).last().click({timeout:7000}).catch(e=>console.log('val'+rowIdx+':',e.message));
-    await sleep(1500);
-    await page.keyboard.press('Escape'); await sleep(700);
-  }
-  await setRow(0,'Smart List','All Openers','All Openers');
+  function fieldCombo(i){ return page.locator('[class*="selection"]').filter({hasText:/^(Tag|Smart List|Contact|Pre-built Segment)$/}).nth(i); }
+  function opCombo(i){ return page.locator('[class*="selection"]').filter({hasText:/^(Is|Is not)$/}).nth(i); }
+  function valCombo(i){ return page.getByText(/Select or Search|Please select/i).nth(i); }
+  async function clickBox(loc){ const b=await loc.boundingBox().catch(()=>null); if(b){ await page.mouse.click(b.x+b.width/2,b.y+b.height/2); return true;} return false; }
+  // Row 0: field = Smart List
+  await clickBox(fieldCombo(0)); await sleep(1000);
+  await page.getByText('Smart List',{exact:true}).last().click({timeout:7000}).catch(e=>console.log('field0:',e.message));
+  await sleep(800); await page.keyboard.press('Escape'); await sleep(900);
+  // Row 0: value = All Openers (short dropdown -> click exact, no typing)
+  await clickBox(valCombo(0)); await sleep(1200);
+  await shot(page,'272a-val0open');
+  await page.getByText('All Openers',{exact:true}).last().click({timeout:7000}).catch(e=>console.log('val0:',e.message));
+  await sleep(1200); await page.keyboard.press('Escape'); await sleep(800);
   await shot(page,'272-row1');
-  // add second row
+  // Add row 2
   await page.getByRole('button',{name:/Add more/i}).first().click().catch(e=>console.log('addmore:',e.message));
   await sleep(1800);
-  await setRow(1,'Smart List','3 - Cold','3 - Cold');
+  // Row 1: field stays Tag (default). Operator -> Is not
+  await clickBox(opCombo(1)); await sleep(1000);
+  await page.getByText('Is not',{exact:true}).last().click({timeout:7000}).catch(e=>console.log('op1:',e.message));
+  await sleep(900); await page.keyboard.press('Escape'); await sleep(700);
+  // Row 1: value = warm-list (type to filter, click exact)
+  await clickBox(valCombo(1)); await sleep(1000);
+  await page.keyboard.type('warm-list',{delay:45}); await sleep(1800);
+  await page.getByText('warm-list',{exact:true}).last().click({timeout:7000}).catch(e=>console.log('val1:',e.message));
+  await sleep(1200); await page.keyboard.press('Escape'); await sleep(800);
   await shot(page,'273-row2');
   // read count
   let recip=-1;
