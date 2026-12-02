@@ -2,10 +2,10 @@ const { chromium } = require('playwright');
 const os=require('os'),path=require('path');
 const PROFILE=path.join(os.homedir(),'.ghl-profile','chromium');const SHOTS='/home/user/ghl/shots';
 const ARGS=['--no-sandbox','--disable-dev-shm-usage','--ignore-certificate-errors','--disable-quic','--ssl-version-max=tls1.2','--disable-features=EncryptedClientHello','--no-first-run'];
-const LOC='CyKZoa8GEIYfIBRhbf2S', CID='6b0d68247f3d65e5386668b3';
+const LOC='CyKZoa8GEIYfIBRhbf2S', CID='6b0d6e6d7eef17dc5221e7af';
 const SENDER='Paul Mascetta', FROM='paul@marketingfunnelautomation.com';
-const SUBJECT="Today's the last day for E5 Mission Control";
-const PREVIEW='It closes tonight at midnight';
+const SUBJECT='[Last Day] E5 Mission Control';
+const PREVIEW='your next home run campaign...';
 const TEST='pjmdigital@gmail.com';
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 (async()=>{
