@@ -6,7 +6,7 @@ const LOC='CyKZoa8GEIYfIBRhbf2S', CID='6b1083f98a7cd47beb448748';
 const SENDER='Paul Mascetta', FROM='paul@marketingfunnelautomation.com';
 const SUBJECT='4 things you can steal';
 const PREVIEW='What I’ve been building with AI';
-const LO=800, HI=6000;            // wide sane window; exact count reported for approval
+const LO=3300, HI=4200;           // brackets the verified 3,632 unengaged-openers; excludes 2,796 (warm) and 6,428 (all)
 const SEND = process.argv[2]==='go';
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const shot=async(p,n)=>{try{await p.screenshot({path:path.join(SHOTS,n+'.png'),fullPage:true});}catch(e){}};
