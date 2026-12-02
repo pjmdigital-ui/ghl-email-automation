@@ -48,18 +48,20 @@ const shot=async(p,n)=>{try{await p.screenshot({path:path.join(SHOTS,n+'.png'),f
   await page.getByText('All Openers',{exact:true}).last().click({timeout:7000}).catch(e=>console.log('val0:',e.message));
   await sleep(1200); await page.keyboard.press('Escape'); await sleep(800);
   await shot(page,'272-row1');
-  // Add row 2
+  // Add row 2 (Tag Is-not warm-list) — target by screen position (row2 is ~y=933)
   await page.getByRole('button',{name:/Add more/i}).first().click().catch(e=>console.log('addmore:',e.message));
-  await sleep(1800);
-  // Row 1: field stays Tag (default). Operator -> Is not
-  await clickBox(opCombo(1)); await sleep(1000);
+  await sleep(2000);
+  // Row 2 operator -> "Is not"
+  await page.mouse.click(653,933); await sleep(1200);
+  await shot(page,'273a-op2open');
   await page.getByText('Is not',{exact:true}).last().click({timeout:7000}).catch(e=>console.log('op1:',e.message));
-  await sleep(900); await page.keyboard.press('Escape'); await sleep(700);
-  // Row 1: value = warm-list (type to filter, click exact)
-  await clickBox(valCombo(1)); await sleep(1000);
-  await page.keyboard.type('warm-list',{delay:45}); await sleep(1800);
+  await sleep(1000);
+  // Row 2 value -> warm-list
+  await page.mouse.click(855,933); await sleep(1200);
+  await page.keyboard.type('warm-list',{delay:50}); await sleep(2000);
+  await shot(page,'273b-tagsearch');
   await page.getByText('warm-list',{exact:true}).last().click({timeout:7000}).catch(e=>console.log('val1:',e.message));
-  await sleep(1200); await page.keyboard.press('Escape'); await sleep(800);
+  await sleep(1200); await page.keyboard.press('Escape'); await sleep(900);
   await shot(page,'273-row2');
   // read count
   let recip=-1;
