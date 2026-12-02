@@ -40,14 +40,17 @@ const shot=async(p,n)=>{try{await p.screenshot({path:path.join(SHOTS,n+'.png'),f
     const fc = fieldCombos.nth(rowIdx);
     const b=await fc.boundingBox().catch(()=>null); if(b){ await page.mouse.click(b.x+b.width/2,b.y+b.height/2); await sleep(1000); }
     await page.getByText(fieldType,{exact:true}).last().click({timeout:7000}).catch(e=>console.log('field'+rowIdx+':',e.message));
-    await sleep(1500);
+    await sleep(900);
+    await page.keyboard.press('Escape'); await sleep(900); // close the field dropdown so the value picker is reachable
     // value selector: the "Select or Search ..." on this row
     const valSel = page.getByText(/Select or Search|Please select|Select a/i).nth(rowIdx);
-    await valSel.click({timeout:7000}).catch(()=>{});
-    await sleep(1000);
+    const vb=await valSel.boundingBox().catch(()=>null);
+    if(vb){ await page.mouse.click(vb.x+vb.width/2, vb.y+vb.height/2); } else { await valSel.click({timeout:7000}).catch(()=>{}); }
+    await sleep(1200);
     await page.keyboard.type(valueSearch,{delay:45}); await sleep(1800);
     await page.getByText(valuePick,{exact:false}).last().click({timeout:7000}).catch(e=>console.log('val'+rowIdx+':',e.message));
     await sleep(1500);
+    await page.keyboard.press('Escape'); await sleep(700);
   }
   await setRow(0,'Smart List','All Openers','All Openers');
   await shot(page,'272-row1');
