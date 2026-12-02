@@ -54,7 +54,7 @@ const shot=async(p,n)=>{try{await p.screenshot({path:path.join(SHOTS,n+'.png'),f
   // Row 2 operator -> "Is not"
   await page.mouse.click(653,933); await sleep(1200);
   await shot(page,'273a-op2open');
-  await page.getByText('Is not',{exact:true}).last().click({timeout:7000}).catch(e=>console.log('op1:',e.message));
+  await page.getByText(/^Is Not$/i).last().click({timeout:7000}).catch(e=>console.log('op1:',e.message));
   await sleep(1000);
   // Row 2 value -> warm-list
   await page.mouse.click(855,933); await sleep(1200);
