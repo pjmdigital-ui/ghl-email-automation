@@ -1,5 +1,7 @@
 # GHL Email Automation Toolkit
 
+Before writing or sending any Todd-list email, read `todd-list-brief.md`; its hard rules win over older defaults.
+
 Playwright-based automation for GoHighLevel (LeadConnector / app.marketingos.app)
 email marketing for **Todd Brown Inc.**, plus the broadcast email templates.
 
